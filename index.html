@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a35">
+  <title>대학생으로 일주일 살아남기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --night: #171a35;
+      --night-light: #25294b;
+      --paper: #fff9e9;
+      --paper-deep: #f2e8cd;
+      --ink: #202442;
+      --muted: #62657c;
+      --purple: #7162bd;
+      --purple-dark: #514491;
+      --mint: #56d2bc;
+      --gold: #f6c15b;
+      --coral: #ed806e;
+      --line: #292d4b;
+      --shadow: 5px 5px 0 var(--line);
+      font-family: "Trebuchet MS", "Malgun Gothic", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
+      color: var(--ink);
+      background-color: var(--night);
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    button { font: inherit; }
+
+    .game-shell {
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+      color: var(--paper);
+    }
+
+    .brand {
+      margin: 0;
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .pixel-tag {
+      padding: 5px 8px;
+      border: 2px solid var(--mint);
+      color: var(--mint);
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .screen {
+      padding: clamp(20px, 5vw, 36px);
+      border: 3px solid var(--line);
+      background: var(--paper);
+      box-shadow: 8px 8px 0 rgba(0,0,0,.3);
+    }
+
+    .screen[hidden] { display: none; }
+
+    .screen:focus { outline: none; }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--purple-dark);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Courier New", "Malgun Gothic", monospace;
+      font-size: clamp(23px, 6vw, 36px);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .intro {
+      max-width: 54ch;
+      margin: 16px 0 22px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .rule-box {
+      margin: 0 0 24px;
+      padding: 14px 16px;
+      border: 2px dashed #aaa0d1;
+      background: #f2efff;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .rule-box strong { color: var(--purple-dark); }
+
+    .day-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .day-count {
+      padding: 6px 9px;
+      border: 2px solid var(--line);
+      background: var(--gold);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .event-card {
+      margin: 18px 0 22px;
+      padding: 16px;
+      border: 2px solid var(--line);
+      background: #fffef8;
+      box-shadow: 3px 3px 0 var(--paper-deep);
+    }
+
+    .event-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .event-name {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .section-label {
+      margin: 22px 0 10px;
+      font-family: "Courier New", "Malgun Gothic", monospace;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 12px;
+      border: 2px solid var(--line);
+      background: #fffef8;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stat-name {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .stat-value {
+      font-family: "Courier New", monospace;
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    progress {
+      display: block;
+      width: 100%;
+      height: 12px;
+      margin-top: 9px;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      border-radius: 0;
+      background: var(--paper-deep);
+      appearance: none;
+    }
+
+    progress::-webkit-progress-bar { background: var(--paper-deep); }
+    progress::-webkit-progress-value { background: var(--mint); }
+    progress::-moz-progress-bar { background: var(--mint); }
+
+    .choice-list {
+      display: grid;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .choice-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 62px;
+      padding: 13px 15px;
+      border: 2px solid var(--line);
+      background: #fffef8;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--line);
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+
+    .choice-button:hover {
+      transform: translate(-1px, -1px);
+      background: #f0edff;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+
+    .choice-key {
+      display: grid;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border: 2px solid var(--purple-dark);
+      background: var(--purple);
+      color: white;
+      font-family: "Courier New", monospace;
+      font-weight: 900;
+    }
+
+    .choice-text {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .result-choice {
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .result-choice strong { color: var(--ink); }
+
+    .result-grid { margin-top: 14px; }
+
+    .result-card {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid var(--line);
+      background: #fffef8;
+    }
+
+    .result-card .stat-top { align-items: center; }
+
+    .delta {
+      padding: 3px 6px;
+      border: 1px solid var(--line);
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta.positive { background: #d8f5e9; }
+    .delta.negative { background: #ffe0d9; }
+    .delta.neutral { background: #eeeafc; }
+
+    .new-value {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ending-banner {
+      margin: 18px 0 20px;
+      padding: 16px;
+      border: 2px solid var(--line);
+      background: #f2efff;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .ending-banner[data-ending="재충전 필요"] { background: #ffe8df; }
+    .ending-banner[data-ending="균형 달인"] { background: #ddf5e9; }
+
+    .ending-stats { margin-top: 18px; }
+
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 22px;
+      padding: 12px 18px;
+      border: 2px solid var(--line);
+      background: var(--purple);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--line);
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+
+    .primary-button:hover {
+      transform: translate(-1px, -1px);
+      background: var(--purple-dark);
+      box-shadow: 5px 5px 0 var(--line);
+    }
+
+    button:focus-visible {
+      outline: 4px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .footer-note {
+      margin: 15px 0 0;
+      color: #d5d6e5;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 14px 12px 22px; }
+      .screen { padding: 20px 16px; }
+      .stats-grid { gap: 7px; }
+      .stat-card { padding: 9px 7px; }
+      .stat-name { font-size: 12px; }
+      .stat-value { font-size: 15px; }
+      .event-card { padding: 13px; }
+      .event-name { font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="masthead">
+      <p class="brand">CAMPUS SURVIVAL</p>
+      <span class="pixel-tag">7 DAYS / 3 STATS</span>
+    </header>
+
+    <section class="screen" id="start-screen" aria-labelledby="start-title" tabindex="-1">
+      <p class="eyebrow">A WEEK AT UNIVERSITY</p>
+      <h2 id="start-title">대학생으로<br>일주일 살아남기</h2>
+      <p class="intro">월요일부터 일요일까지, 매일 하나의 선택을 내려 보세요. 학업과 체력, 행복을 살피며 한 주를 완주할 수 있을까요?</p>
+      <div class="rule-box">
+        능력치는 <strong>50</strong>에서 시작하고, 선택할 때마다 <strong>0~100</strong> 사이로 바뀝니다.<br>
+        하나라도 0이 되면 한 주가 끝나요. 일주일을 버텼을 때 모두 40 이상이면 균형 달인입니다.
+      </div>
+      <button class="primary-button" id="start-button" type="button">한 주 시작하기</button>
+    </section>
+
+    <section class="screen" id="choice-screen" aria-labelledby="day-title" tabindex="-1" hidden>
+      <div class="day-topline">
+        <p class="eyebrow" id="day-eyebrow">TODAY'S CHOICE</p>
+        <span class="day-count" id="day-count"></span>
+      </div>
+      <h2 id="day-title"></h2>
+      <div class="event-card">
+        <span class="event-label">오늘의 사건</span>
+        <p class="event-name" id="event-name"></p>
+      </div>
+      <h3 class="section-label">현재 능력치</h3>
+      <div class="stats-grid" id="choice-stats" aria-label="현재 능력치"></div>
+      <h3 class="section-label">오늘은 어떻게 할까요?</h3>
+      <div class="choice-list" id="choice-list"></div>
+    </section>
+
+    <section class="screen" id="result-screen" aria-labelledby="result-title" tabindex="-1" hidden>
+      <p class="eyebrow">CHOICE RESOLVED</p>
+      <h2 id="result-title">선택 결과</h2>
+      <p class="result-choice" id="result-choice"></p>
+      <h3 class="section-label">능력치 변화</h3>
+      <div class="stats-grid result-grid" id="result-stats" aria-label="선택 후 능력치 변화"></div>
+      <button class="primary-button" id="result-button" type="button"></button>
+    </section>
+
+    <section class="screen" id="ending-screen" aria-labelledby="ending-title" tabindex="-1" hidden>
+      <p class="eyebrow">WEEK COMPLETE</p>
+      <h2 id="ending-title"></h2>
+      <div class="ending-banner" id="ending-banner">
+        <p id="ending-copy"></p>
+      </div>
+      <h3 class="section-label">최종 능력치</h3>
+      <div class="stats-grid ending-stats" id="ending-stats" aria-label="최종 능력치"></div>
+      <button class="primary-button" id="restart-button" type="button">다시 시작</button>
+    </section>
+
+    <p class="footer-note">작은 선택들이 모여, 나의 한 주가 됩니다.</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    const STAT_DEFINITIONS = [
+      { key: "study", label: "학업" },
+      { key: "energy", label: "체력" },
+      { key: "happiness", label: "행복" }
+    ];
+
+    const DAYS = [
+      {
+        day: "월요일",
+        event: "1교시와 늦잠",
+        choices: [
+          { label: "수업에 간다", delta: { study: 15, energy: -10, happiness: -5 } },
+          { label: "늦잠을 잔다", delta: { study: -10, energy: 15, happiness: 5 } }
+        ]
+      },
+      {
+        day: "화요일",
+        event: "팀플 초안과 친구 약속",
+        choices: [
+          { label: "팀플 초안을 쓴다", delta: { study: 15, energy: -10, happiness: -5 } },
+          { label: "친구를 만난다", delta: { study: -10, energy: -5, happiness: 15 } }
+        ]
+      },
+      {
+        day: "수요일",
+        event: "동아리와 도서관",
+        choices: [
+          { label: "동아리에 간다", delta: { study: -5, energy: -10, happiness: 20 } },
+          { label: "도서관에 간다", delta: { study: 15, energy: -5, happiness: -10 } }
+        ]
+      },
+      {
+        day: "목요일",
+        event: "마감과 수면",
+        choices: [
+          { label: "밤새 마무리한다", delta: { study: 20, energy: -25, happiness: -10 } },
+          { label: "잠을 충분히 잔다", delta: { study: -10, energy: 20, happiness: 5 } }
+        ]
+      },
+      {
+        day: "금요일",
+        event: "나들이와 예습",
+        choices: [
+          { label: "나들이를 간다", delta: { study: -10, energy: -5, happiness: 20 } },
+          { label: "다음 주 예습을 한다", delta: { study: 15, energy: -10, happiness: -5 } }
+        ]
+      },
+      {
+        day: "토요일",
+        event: "운동과 몰아 공부",
+        choices: [
+          { label: "가볍게 운동한다", delta: { study: 0, energy: 20, happiness: 10 } },
+          { label: "몰아서 공부한다", delta: { study: 20, energy: -15, happiness: -5 } }
+        ]
+      },
+      {
+        day: "일요일",
+        event: "주간 계획과 드라마",
+        choices: [
+          { label: "다음 주를 계획한다", delta: { study: 10, energy: -5, happiness: 5 } },
+          { label: "드라마를 본다", delta: { study: -5, energy: 5, happiness: 15 } }
+        ]
+      }
+    ];
+
+    const game = {
+      screen: "start",
+      dayIndex: 0,
+      stats: createInitialStats(),
+      hasChosen: false,
+      result: null,
+      ending: null
+    };
+
+    const screens = {
+      start: document.getElementById("start-screen"),
+      choice: document.getElementById("choice-screen"),
+      result: document.getElementById("result-screen"),
+      ending: document.getElementById("ending-screen")
+    };
+
+    function createInitialStats() {
+      return { study: 50, energy: 50, happiness: 50 };
+    }
+
+    function showScreen(screenName) {
+      game.screen = screenName;
+      Object.entries(screens).forEach(([name, element]) => {
+        element.hidden = name !== screenName;
+      });
+      screens[screenName].focus();
+    }
+
+    function createStatCard(definition, value, options) {
+      const card = document.createElement("div");
+      card.className = options && options.result ? "result-card" : "stat-card";
+
+      const top = document.createElement("div");
+      top.className = "stat-top";
+
+      const name = document.createElement("span");
+      name.className = "stat-name";
+      name.textContent = definition.label;
+      top.appendChild(name);
+
+      if (options && options.result) {
+        const delta = options.delta;
+        const change = document.createElement("span");
+        change.className = "delta " + (delta > 0 ? "positive" : delta < 0 ? "negative" : "neutral");
+        change.textContent = delta > 0 ? "+" + delta : delta === 0 ? "±0" : String(delta);
+        top.appendChild(change);
+      }
+
+      const number = document.createElement("span");
+      number.className = "stat-value";
+      number.textContent = String(value);
+      top.appendChild(number);
+      card.appendChild(top);
+
+      const progress = document.createElement("progress");
+      progress.max = 100;
+      progress.value = value;
+      progress.setAttribute("aria-label", definition.label + " " + value + "점");
+      card.appendChild(progress);
+
+      if (options && options.result) {
+        const caption = document.createElement("span");
+        caption.className = "new-value";
+        caption.textContent = "반영 후";
+        card.appendChild(caption);
+      }
+      return card;
+    }
+
+    function renderStats(container, stats, result) {
+      container.replaceChildren();
+      STAT_DEFINITIONS.forEach((definition) => {
+        const options = result ? { result: true, delta: result.delta[definition.key] } : null;
+        container.appendChild(createStatCard(definition, stats[definition.key], options));
+      });
+    }
+
+    function renderChoice() {
+      const day = DAYS[game.dayIndex];
+      document.getElementById("day-count").textContent = "DAY " + (game.dayIndex + 1) + " / 7";
+      document.getElementById("day-title").textContent = day.day;
+      document.getElementById("event-name").textContent = day.event;
+      renderStats(document.getElementById("choice-stats"), game.stats);
+
+      const list = document.getElementById("choice-list");
+      list.replaceChildren();
+      day.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice-button";
+        button.addEventListener("click", () => selectChoice(index));
+
+        const key = document.createElement("span");
+        key.className = "choice-key";
+        key.setAttribute("aria-hidden", "true");
+        key.textContent = index === 0 ? "A" : "B";
+
+        const label = document.createElement("span");
+        label.className = "choice-text";
+        label.textContent = choice.label;
+
+        button.append(key, label);
+        list.appendChild(button);
+      });
+
+      showScreen("choice");
+    }
+
+    function selectChoice(choiceIndex) {
+      if (game.screen !== "choice" || game.hasChosen) return;
+
+      const day = DAYS[game.dayIndex];
+      const choice = day.choices[choiceIndex];
+      if (!choice) return;
+
+      game.hasChosen = true;
+      const before = { ...game.stats };
+      STAT_DEFINITIONS.forEach(({ key }) => {
+        game.stats[key] = Math.max(0, Math.min(100, before[key] + choice.delta[key]));
+      });
+
+      game.result = {
+        day: day.day,
+        choice: choice.label,
+        delta: { ...choice.delta }
+      };
+
+      if (STAT_DEFINITIONS.some(({ key }) => game.stats[key] === 0)) {
+        game.ending = "재충전 필요";
+      } else if (game.dayIndex === DAYS.length - 1) {
+        game.ending = STAT_DEFINITIONS.every(({ key }) => game.stats[key] >= 40)
+          ? "균형 달인"
+          : "아슬아슬 생존";
+      } else {
+        game.ending = null;
+      }
+
+      renderResult();
+    }
+
+    function renderResult() {
+      document.getElementById("result-choice").replaceChildren();
+      const prefix = document.createTextNode(game.result.day + "에 ");
+      const strong = document.createElement("strong");
+      strong.textContent = "“" + game.result.choice + "”";
+      const suffix = document.createTextNode("를 선택했어요.");
+      document.getElementById("result-choice").append(prefix, strong, suffix);
+
+      renderStats(document.getElementById("result-stats"), game.stats, game.result);
+      const button = document.getElementById("result-button");
+      if (game.ending === "재충전 필요") {
+        button.textContent = "엔딩 보기";
+      } else if (game.ending) {
+        button.textContent = "한 주 마무리";
+      } else {
+        button.textContent = "다음 날";
+      }
+      showScreen("result");
+    }
+
+    function renderEnding() {
+      document.getElementById("ending-title").textContent = game.ending;
+      const copy = {
+        "재충전 필요": "능력치가 바닥났어요. 잠시 쉬고 다시 한 주를 시작해 봐요.",
+        "균형 달인": "세 능력치를 고르게 지키며 일주일을 완주했어요!",
+        "아슬아슬 생존": "한 주는 버텼어요. 다음 주엔 조금 더 여유를 챙겨 봐요."
+      };
+      const banner = document.getElementById("ending-banner");
+      banner.dataset.ending = game.ending;
+      document.getElementById("ending-copy").textContent = copy[game.ending];
+      renderStats(document.getElementById("ending-stats"), game.stats);
+      showScreen("ending");
+    }
+
+    function advanceFromResult() {
+      if (game.screen !== "result") return;
+      if (game.ending) {
+        renderEnding();
+        return;
+      }
+      game.dayIndex += 1;
+      game.hasChosen = false;
+      game.result = null;
+      renderChoice();
+    }
+
+    function resetGame(showStart) {
+      game.dayIndex = 0;
+      game.stats = createInitialStats();
+      game.hasChosen = false;
+      game.result = null;
+      game.ending = null;
+      if (showStart) {
+        showScreen("start");
+      } else {
+        renderChoice();
+      }
+    }
+
+    document.getElementById("start-button").addEventListener("click", () => resetGame(false));
+    document.getElementById("result-button").addEventListener("click", advanceFromResult);
+    document.getElementById("restart-button").addEventListener("click", () => resetGame(true));
+  </script>
+</body>
+</html>
+
